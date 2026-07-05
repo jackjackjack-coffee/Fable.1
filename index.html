@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLASHPOINT: COMMAND — Modern War Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d3950'/%3E%3Cpath d='M6 6 L26 26 M26 6 L6 26' stroke='%23dcecfa' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ MAIN MENU ============ -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-bg"></div>
+  <div class="menu-inner">
+    <div class="logo-block">
+      <div class="logo-eyebrow">MODERN ERA OPERATIONAL WARFARE</div>
+      <h1>FLASHPOINT<span>: COMMAND</span></h1>
+      <div class="logo-sub">Six theaters. Combined arms. One decision away from history.</div>
+    </div>
+    <div class="menu-buttons">
+      <button id="btn-campaign" class="menu-btn primary">OPERATIONS</button>
+      <button id="btn-continue" class="menu-btn">CONTINUE SAVED GAME</button>
+      <button id="btn-help-menu" class="menu-btn">FIELD MANUAL</button>
+    </div>
+    <div class="menu-foot">Scenarios inspired by published defense wargames — CSIS Taiwan series, RAND Baltic studies.</div>
+  </div>
+</div>
+
+<!-- ============ SCENARIO SELECT ============ -->
+<div id="screen-select" class="screen">
+  <div class="select-head">
+    <button id="btn-back-menu" class="ghost-btn">◂ MENU</button>
+    <h2>SELECT OPERATION</h2>
+  </div>
+  <div id="scenario-cards"></div>
+</div>
+
+<!-- ============ BRIEFING ============ -->
+<div id="screen-briefing" class="screen">
+  <div class="briefing-wrap">
+    <button id="btn-back-select" class="ghost-btn">◂ OPERATIONS</button>
+    <div id="briefing-content"></div>
+    <div class="briefing-opts">
+      <div class="opt-block">
+        <label>COMMAND</label>
+        <div id="side-toggle" class="toggle-row"></div>
+      </div>
+      <div class="opt-block">
+        <label>OPPOSITION LEVEL</label>
+        <div id="difficulty-sel" class="toggle-row"></div>
+      </div>
+    </div>
+    <button id="btn-begin" class="menu-btn primary big">BEGIN OPERATION ▸</button>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="screen-game" class="screen">
+  <div id="topbar">
+    <div class="tb-left">
+      <span id="turn-label" class="tb-chip">TURN 1/12</span>
+      <span id="weather-label" class="tb-chip">☀ CLEAR</span>
+      <span id="cp-label" class="tb-chip cp">CP 0</span>
+      <span id="vp-label" class="tb-chip"></span>
+    </div>
+    <div class="tb-right">
+      <button id="btn-next-unit" class="tb-btn" title="Next unit (N)">NEXT ⇥</button>
+      <button id="btn-sound" class="tb-btn" title="Toggle sound">🔊</button>
+      <button id="btn-help" class="tb-btn" title="Field manual (H)">?</button>
+      <button id="btn-menu" class="tb-btn" title="Main menu">☰</button>
+      <button id="btn-endturn" class="tb-btn end">END TURN</button>
+    </div>
+  </div>
+
+  <div id="game-body">
+    <div id="left-col">
+      <div id="unit-panel" class="panel"></div>
+      <div id="terrain-panel" class="panel"></div>
+    </div>
+    <div id="map-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div id="tip-box"><b>ADVISOR</b><span id="tip-text"></span><button id="tip-close">✕</button></div>
+      <div id="toast"></div>
+    </div>
+    <div id="right-col">
+      <div class="panel">
+        <div class="panel-title">OBJECTIVES</div>
+        <div id="objectives-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">SUPPORT MISSIONS</div>
+        <div id="support-buttons"></div>
+      </div>
+      <div class="panel grow">
+        <div class="panel-title">OPERATIONS LOG</div>
+        <div id="combat-log"></div>
+      </div>
+    </div>
+  </div>
+  <div id="hint-bar">Click a unit to select it.</div>
+</div>
+
+<!-- ============ GAME OVER ============ -->
+<div id="screen-over" class="screen">
+  <div class="over-wrap">
+    <h1 id="over-title">VICTORY</h1>
+    <p id="over-reason"></p>
+    <div id="over-stats"></div>
+    <div class="over-btns">
+      <button id="btn-again" class="menu-btn primary">REPLAY OPERATION</button>
+      <button id="btn-select2" class="menu-btn">OTHER OPERATIONS</button>
+      <button id="btn-menu2" class="menu-btn">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FIELD MANUAL ============ -->
+<div id="help-modal">
+  <div class="help-card">
+    <button id="btn-help-close" class="ghost-btn help-x">✕</button>
+    <h2>FIELD MANUAL</h2>
+    <div class="help-cols">
+      <section>
+        <h3>Basics</h3>
+        <p>Turn-based operational warfare on a hex map. Select a unit, move along highlighted hexes, click red-ringed enemies to attack. End your turn with <b>E</b>; cycle units with <b>N</b>. Drag to pan, scroll to zoom.</p>
+        <h3>Combat</h3>
+        <p>Damage depends on attack vs. the target's class (soft / hard / air / naval), strength, experience, terrain and entrenchment. Move first, then attack — attacking ends a unit's activation. Artillery, MLRS and warships bombard at range without return fire. Units that stand still dig in (up to +30% defense). Badly mauled units retreat — or die if surrounded.</p>
+        <h3>Terrain</h3>
+        <p>Forests, hills and cities protect defenders; rivers and marshes are killing grounds. Roads move you at half cost. Mountains stop wheeled vehicles entirely. Helicopters ignore terrain but dread AA guns.</p>
+      </section>
+      <section>
+        <h3>Fog of War &amp; Recon</h3>
+        <p>You only see what your units see. Recon cavalry sees far; special forces stay hidden until adjacent. Drone recon missions reveal any area for two turns.</p>
+        <h3>Supply</h3>
+        <p>Stay within 6 hexes of an HQ, 4 of a friendly objective, or 2 of a landing ship. Cut-off units fight at 40% penalty, can't dig in, and bleed strength. Ships are always supplied.</p>
+        <h3>Command Points</h3>
+        <p>CP fund support missions: Airstrikes and SEAD (blocked by storms, degraded by SAM umbrellas), all-weather Cruise Missiles, Drone Recon and Emergency Resupply. Objectives marked +CP add income.</p>
+        <h3>Victory</h3>
+        <p>Hold more victory points when time expires — or seize a <span class="crit">DECISIVE</span> objective and hold it through one enemy turn to end the war at a stroke. Amphibious ships carry two units; land them on green-ringed shores.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="js/hex.js"></script>
+<script src="js/map.js"></script>
+<script src="js/data_units.js"></script>
+<script src="js/data_scenarios.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
